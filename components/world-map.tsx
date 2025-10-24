@@ -4,7 +4,10 @@ import type React from "react"
 
 import { useState, useRef, useEffect } from "react"
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from "react-simple-maps"
-import { nodesData, getNodeColors } from "@/lib/data"
+import { getNodeColors } from "@/lib/map-data"
+import type { NodeData } from "@/lib/types"
+import { WorldMapSkeleton } from "@/components/skeletons"
+import { useData } from "@/components/data-provider"
 
 interface WorldMapProps {
   zoom: number
@@ -14,12 +17,13 @@ interface WorldMapProps {
 const geoUrl = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json"
 
 export function WorldMap({ zoom, onZoomChange }: WorldMapProps) {
-  const [selectedNode, setSelectedNode] = useState<(typeof nodesData)[0] | null>(null)
+  const { nodesData, loading, error } = useData()
+  const [selectedNode, setSelectedNode] = useState<NodeData | null>(null)
   const [tooltipPosition, setTooltipPosition] = useState<{ x: number; y: number } | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const lastTouchDistance = useRef<number | null>(null)
 
-  const nodeColors = getNodeColors()
+  const nodeColors = nodesData.length > 0 ? getNodeColors(nodesData) : {}
 
   useEffect(() => {
     const container = containerRef.current
@@ -74,7 +78,7 @@ export function WorldMap({ zoom, onZoomChange }: WorldMapProps) {
     }
   }, [zoom, onZoomChange])
 
-  const handleMarkerClick = (node: (typeof nodesData)[0], event: React.MouseEvent) => {
+  const handleMarkerClick = (node: NodeData, event: React.MouseEvent) => {
     const rect = (event.target as HTMLElement).getBoundingClientRect()
     setSelectedNode(node)
     setTooltipPosition({
@@ -86,6 +90,18 @@ export function WorldMap({ zoom, onZoomChange }: WorldMapProps) {
   const handleCloseTooltip = () => {
     setSelectedNode(null)
     setTooltipPosition(null)
+  }
+
+  if (loading) {
+    return <WorldMapSkeleton />
+  }
+
+  if (error) {
+    return (
+      <div className="relative w-full h-full flex items-center justify-center">
+        <div className="text-red-400">Error: {error}</div>
+      </div>
+    )
   }
 
   return (

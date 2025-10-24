@@ -2,14 +2,32 @@
 
 import { Button } from "@/components/ui/button"
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts"
-import { getASDistribution } from "@/lib/data"
+import { getASDistribution } from "@/lib/map-data"
+import { DataCenterCardSkeleton } from "@/components/skeletons"
+import { useData } from "@/components/data-provider"
 
 interface DataCenterCardProps {
   onViewAll: () => void
 }
 
 export function DataCenterCard({ onViewAll }: DataCenterCardProps) {
-  const { chartData, totalGroups } = getASDistribution()
+  const { nodesData, loading, error } = useData()
+  
+  if (loading) {
+    return <DataCenterCardSkeleton />
+  }
+
+  if (error) {
+    return (
+      <div className="bg-zinc-900/90 backdrop-blur-sm rounded-2xl p-6 w-full lg:w-[320px]">
+        <div className="flex items-center justify-center h-32">
+          <div className="text-red-400">Error: {error}</div>
+        </div>
+      </div>
+    )
+  }
+
+  const { chartData, totalGroups } = getASDistribution(nodesData)
 
   return (
     <div className="bg-zinc-900/90 backdrop-blur-sm rounded-2xl p-6 w-full lg:w-[320px]">

@@ -1,0 +1,1 @@
+export const BASE_URL = 'http://217.170.194.44:3137'

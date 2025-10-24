@@ -3,8 +3,10 @@
 import { useState } from "react"
 import { getTableNodes } from "@/lib/network-data"
 import type { TableNode } from "@/lib/types"
+import { useData } from "@/components/data-provider"
 
 export function useLocations() {
+  const { nodesData, networkData, loading, error } = useData()
   const [activeTab, setActiveTab] = useState<"rpcs" | "peers">("rpcs")
   const [networkType, setNetworkType] = useState<"cosmos" | "evm">("cosmos")
   const [sortColumn, setSortColumn] = useState<"uptime" | "tx_index" | null>(null)
@@ -13,7 +15,9 @@ export function useLocations() {
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null)
   const [copiedAll, setCopiedAll] = useState(false)
 
-  const nodes = getTableNodes(networkType, activeTab)
+  const nodes = networkData && nodesData.length > 0 
+    ? getTableNodes(networkData, nodesData, networkType, activeTab)
+    : []
 
   const handleSort = (column: "uptime" | "tx_index") => {
     if (sortColumn === column) {
@@ -60,6 +64,8 @@ export function useLocations() {
     copiedUrl,
     copiedAll,
     sortedNodes,
+    loading,
+    error,
     setActiveTab,
     setNetworkType,
     handleSort,

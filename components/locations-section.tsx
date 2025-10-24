@@ -7,6 +7,7 @@ import {
   MobileCards,
   useLocations,
 } from "@/components/locations"
+import { LocationsSectionSkeleton } from "@/components/skeletons"
 
 export function LocationsSection() {
   const {
@@ -18,6 +19,8 @@ export function LocationsSection() {
     copiedUrl,
     copiedAll,
     sortedNodes,
+    loading,
+    error,
     setActiveTab,
     setNetworkType,
     handleSort,
@@ -25,6 +28,18 @@ export function LocationsSection() {
     handleCopyUrl,
     handleCopyAll,
   } = useLocations()
+
+  if (loading) {
+    return <LocationsSectionSkeleton />
+  }
+
+  if (error) {
+    return (
+      <div className="mt-8 flex items-center justify-center h-32">
+        <div className="text-red-400">Error: {error}</div>
+      </div>
+    )
+  }
 
   return (
     <div className="mt-8">
